@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_energy_generation
+    description: >
+      Normalized hourly renewable electricity generation by country and source.
+      Unpivots the wide-format OPSD columns into one row per
+      (timestamp, country, energy_source). Covers solar, wind onshore,
+      and wind offshore generation actuals for 14 European countries.
+    columns:
+      - name: recorded_at_utc
+        description: Observation hour in UTC
+      - name: recorded_at_local
+        description: Observation hour in CET/CEST
+      - name: country_code
+        description: ISO country code (e.g. DE, FR, GB_GBN)
+      - name: energy_source
+        description: "Generation type: solar, wind_onshore, or wind_offshore"
+      - name: generation_mwh
+        description: Electricity generated in megawatt-hours during the hour
+
+  - name: stg_energy_consumption
+    description: >
+      Normalized hourly electricity load (consumption) by country.
+      Provides both actual measured load and day-ahead forecasted load
+      from ENTSO-E Transparency Platform data for 31 European countries.
+    columns:
+      - name: recorded_at_utc
+        description: Observation hour in UTC
+      - name: recorded_at_local
+        description: Observation hour in CET/CEST
+      - name: country_code
+        description: ISO country code (e.g. DE, FR, GB_GBN)
+      - name: load_type
+        description: "Either 'actual' (measured) or 'forecast' (day-ahead prediction)"
+      - name: load_mwh
+        description: Electricity demand in megawatt-hours during the hour
+
+  - name: stg_energy_prices
+    description: >
+      Normalized hourly day-ahead electricity prices by bidding zone.
+      European electricity markets are organized into bidding zones that
+      do not always align with country borders (e.g. DE_LU covers
+      Germany and Luxembourg together). Covers 20 bidding zones.
+    columns:
+      - name: recorded_at_utc
+        description: Observation hour in UTC
+      - name: recorded_at_local
+        description: Observation hour in CET/CEST
+      - name: bidding_zone
+        description: Market bidding zone code (e.g. DE_LU, NO_1, IT_NORD)
+      - name: zone_name
+        description: Human-readable zone name
+      - name: price_eur_per_mwh
+        description: Day-ahead electricity price in EUR per megawatt-hour

@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: raw
+    database: ENERGY_ANALYTICS
+    schema: RAW
+    description: >
+      Raw data loaded from external sources into Snowflake internal stage.
+      No transformations applied at this layer.
+
+    tables:
+      - name: raw_opsd_energy
+        description: >
+          Hourly electricity generation, consumption, and day-ahead prices
+          for 37 European countries and bidding zones.
+          Source: Open Power System Data (OPSD) time series dataset,
+          version 2020-10-06, 60-minute resolution.
+          Covers January 2015 through mid-2020.
+          Original file: time_series_60min_singleindex.csv (290+ columns).
+        columns:
+          - name: utc_timestamp
+            description: Observation timestamp in UTC (ISO 8601 format)
+          - name: cet_cest_timestamp
+            description: Observation timestamp in Central European Time (CET/CEST)
+        loaded_at_field: utc_timestamp
+        freshness:
+          warn_after: {count: 365, period: day}
+          error_after: {count: 730, period: day}

@@ -1,6 +1,34 @@
 version: 2
 
 models:
+  - name: stg_energy_consumption
+    description: >
+      Normalized hourly electricity load (consumption) by country.
+      Provides both actual measured load and day-ahead forecasted load
+      from ENTSO-E Transparency Platform data for 31 European countries.
+    columns:
+      - name: recorded_at_utc
+        description: Observation hour in UTC
+        tests:
+          - not_null
+      - name: recorded_at_local
+        description: Observation hour in CET/CEST
+      - name: country_code
+        description: ISO country code (e.g. DE, FR, GB_GBN)
+        tests:
+          - not_null
+      - name: load_type
+        description: "Either 'actual' (measured) or 'forecast' (day-ahead prediction)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['actual', 'forecast']
+      - name: load_mwh
+        description: Electricity demand in megawatt-hours during the hour
+        tests:
+          - not_null
+
   - name: stg_energy_generation
     description: >
       Normalized hourly renewable electricity generation by country and source.
@@ -10,31 +38,29 @@ models:
     columns:
       - name: recorded_at_utc
         description: Observation hour in UTC
+        tests:
+          - not_null
       - name: recorded_at_local
         description: Observation hour in CET/CEST
       - name: country_code
         description: ISO country code (e.g. DE, FR, GB_GBN)
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_energy_consumption')
+                field: country_code
       - name: energy_source
         description: "Generation type: solar, wind_onshore, or wind_offshore"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['solar', 'wind_onshore', 'wind_offshore']
       - name: generation_mwh
         description: Electricity generated in megawatt-hours during the hour
-
-  - name: stg_energy_consumption
-    description: >
-      Normalized hourly electricity load (consumption) by country.
-      Provides both actual measured load and day-ahead forecasted load
-      from ENTSO-E Transparency Platform data for 31 European countries.
-    columns:
-      - name: recorded_at_utc
-        description: Observation hour in UTC
-      - name: recorded_at_local
-        description: Observation hour in CET/CEST
-      - name: country_code
-        description: ISO country code (e.g. DE, FR, GB_GBN)
-      - name: load_type
-        description: "Either 'actual' (measured) or 'forecast' (day-ahead prediction)"
-      - name: load_mwh
-        description: Electricity demand in megawatt-hours during the hour
+        tests:
+          - not_null
 
   - name: stg_energy_prices
     description: >
@@ -45,11 +71,43 @@ models:
     columns:
       - name: recorded_at_utc
         description: Observation hour in UTC
+        tests:
+          - not_null
       - name: recorded_at_local
         description: Observation hour in CET/CEST
       - name: bidding_zone
         description: Market bidding zone code (e.g. DE_LU, NO_1, IT_NORD)
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'AT'
+                  - 'DE_LU'
+                  - 'DK_1'
+                  - 'DK_2'
+                  - 'GB_GBN'
+                  - 'IE_sem'
+                  - 'IT_NORD'
+                  - 'IT_CNOR'
+                  - 'IT_CSUD'
+                  - 'IT_SUD'
+                  - 'IT_SARD'
+                  - 'IT_SICI'
+                  - 'NO_1'
+                  - 'NO_2'
+                  - 'NO_3'
+                  - 'NO_4'
+                  - 'NO_5'
+                  - 'SE_1'
+                  - 'SE_2'
+                  - 'SE_3'
+                  - 'SE_4'
       - name: zone_name
         description: Human-readable zone name
+        tests:
+          - not_null
       - name: price_eur_per_mwh
         description: Day-ahead electricity price in EUR per megawatt-hour
+        tests:
+          - not_null

@@ -24,46 +24,46 @@ European electricity markets generate massive volumes of time-series data across
 
 ## Pipeline Architecture
 
-```
-                    ┌─────────────────────────────┐
-                    │   OPSD Time Series (CSV)     │
-                    │   50,401 rows x 300+ cols    │
-                    └──────────────┬──────────────┘
-                                   │
-                         Python ingestion script
-                      (snowflake-connector-python)
-                                   │
-                                   ▼
-              ┌────────────────────────────────────────┐
-              │        Snowflake: RAW schema            │
-              │   raw_opsd_energy (wide format)         │
-              └──────────────────┬─────────────────────┘
-                                 │
-                          dbt staging layer
-                    (unpivot, normalize, rename)
-                                 │
-                ┌────────────────┼────────────────┐
-                ▼                ▼                ▼
-     ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
-     │ stg_energy   │  │ stg_energy   │  │ stg_energy   │
-     │ _consumption │  │ _generation  │  │ _prices      │
-     │              │  │              │  │              │
-     │ 31 countries │  │ 14 countries │  │ 21 bidding   │
-     │ actual +     │  │ solar, wind  │  │ zones        │
-     │ forecast     │  │ on/offshore  │  │ EUR/MWh      │
-     └──────┬───────┘  └──────┬───────┘  └──────┬───────┘
-            │                 │                 │
-            └────────────────┬┘─────────────────┘
-                             │
+```text
+                    +-----------------------------+
+                    |   OPSD Time Series (CSV)     |
+                    |   50,401 rows x 300+ cols    |
+                    +-------------+---------------+
+                                  |
+                        Python ingestion script
+                     (snowflake-connector-python)
+                                  |
+                                  v
+             +----------------------------------------+
+             |        Snowflake: RAW schema            |
+             |   raw_opsd_energy (wide format)         |
+             +------------------+---------------------+
+                                |
+                         dbt staging layer
+                   (unpivot, normalize, rename)
+                                |
+               +----------------+----------------+
+               v                v                v
+    +--------------+  +--------------+  +--------------+
+    | stg_energy   |  | stg_energy   |  | stg_energy   |
+    | _consumption |  | _generation  |  | _prices      |
+    |              |  |              |  |              |
+    | 31 countries |  | 14 countries |  | 21 bidding   |
+    | actual +     |  | solar, wind  |  | zones        |
+    | forecast     |  | on/offshore  |  | EUR/MWh      |
+    +------+-------+  +------+-------+  +------+-------+
+           |                 |                 |
+           +-----------------+-----------------+
+                             |
                    dbt intermediate layer
-              (joins, calculations, business logic)
-                             │
-                             ▼
-              ┌──────────────────────────────┐
-              │       dbt marts layer         │
-              │  Fact + dimension tables       │
-              │  Ready for BI / dashboards     │
-              └──────────────────────────────┘
+             (joins, calculations, business logic)
+                             |
+                             v
+             +------------------------------+
+             |       dbt marts layer         |
+             |  Fact + dimension tables       |
+             |  Ready for BI / dashboards     |
+             +------------------------------+
 ```
 
 ---
@@ -129,29 +129,59 @@ Source freshness is monitored with automated thresholds:
 
 ---
 
+## Screenshots
+
+### Snowflake Schema Structure
+The pipeline creates two schemas: `RAW` for the ingested source table and `RAW_STAGING` for the three dbt-managed views.
+
+![Snowflake schema tree](docs/images/snowflake-schema-tree.png)
+
+### Raw Source Table (300+ Columns)
+The raw OPSD dataset loaded as a single wide-format table -- this is the problem the staging layer solves.
+
+![Raw wide table](docs/images/snowflake-raw-wide-table.png)
+
+### Staging Query Results
+Clean, normalized output from `stg_energy_consumption` after Jinja-templated unpivoting.
+
+![Staging query results](docs/images/snowflake-staging-query.png)
+
+### dbt run -- Staging Models
+All three staging views created successfully in Snowflake.
+
+![dbt run staging](docs/images/dbt-run-staging.png)
+
+### dbt test -- 16/16 Passing
+Full test suite validating data integrity across all staging models.
+
+![dbt test staging pass](docs/images/dbt-test-staging-pass.png)
+
+---
+
 ## Project Structure
 
-```
+```text
 dbt-snowflake-energy-analytics/
-│
-├── ingestion/
-│   ├── load_to_snowflake.py          # Bulk CSV loader with write_pandas()
-│   └── opsd_time_series_60min.csv    # 50,401-row source dataset
-│
-├── models/
-│   ├── staging/
-│   │   ├── _sources.yml              # Source definitions + freshness checks
-│   │   ├── staging.yml               # Column descriptions + 16 schema tests
-│   │   ├── stg_energy_consumption.sql
-│   │   ├── stg_energy_generation.sql
-│   │   └── stg_energy_prices.sql
-│   ├── intermediate/                 # Business logic joins (in progress)
-│   └── marts/                        # Fact + dimension tables (planned)
-│
-├── tests/                            # Custom singular tests
-├── .sqlfluff                         # SQL linting configuration
-├── packages.yml                      # dbt package dependencies
-└── dbt_project.yml                   # Project configuration
+|
++-- ingestion/
+|   +-- load_to_snowflake.py          # Bulk CSV loader with write_pandas()
+|   +-- opsd_time_series_60min.csv    # 50,401-row source dataset
+|
++-- models/
+|   +-- staging/
+|   |   +-- _sources.yml              # Source definitions + freshness checks
+|   |   +-- staging.yml               # Column descriptions + 16 schema tests
+|   |   +-- stg_energy_consumption.sql
+|   |   +-- stg_energy_generation.sql
+|   |   +-- stg_energy_prices.sql
+|   +-- intermediate/                 # Business logic joins (in progress)
+|   +-- marts/                        # Fact + dimension tables (planned)
+|
++-- docs/images/                      # Pipeline screenshots and visuals
++-- tests/                            # Custom singular tests
++-- .sqlfluff                         # SQL linting configuration
++-- packages.yml                      # dbt package dependencies
++-- dbt_project.yml                   # Project configuration
 ```
 
 ---

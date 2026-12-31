@@ -3,7 +3,7 @@
 [![dbt](https://img.shields.io/badge/dbt-1.12-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
 [![Snowflake](https://img.shields.io/badge/Snowflake-29B5E8?logo=snowflake&logoColor=white)](https://www.snowflake.com/)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-16%20passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-31%20passing-brightgreen)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A production-grade analytics engineering pipeline that transforms raw European electricity market data into clean, tested, analytics-ready models. Built with **dbt Core** and **Snowflake**, following the dimensional modeling patterns described in Kimball's methodology.

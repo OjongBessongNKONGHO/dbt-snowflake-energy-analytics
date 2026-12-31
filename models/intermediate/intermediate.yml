@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: int_renewable_share
+    description: "Renewable energy share (solar + wind) as a percentage of total generation, per country per hour"
+    columns:
+      - name: recorded_at_utc
+        description: "Hourly timestamp in UTC"
+        tests:
+          - not_null
+      - name: country_code
+        description: "ISO country code"
+        tests:
+          - not_null
+      - name: renewable_mwh
+        description: "Total renewable generation in MWh (solar + wind onshore + wind offshore)"
+        tests:
+          - not_null
+      - name: total_mwh
+        description: "Total generation from all sources in MWh"
+        tests:
+          - not_null
+      - name: renewable_share_pct
+        description: "Renewable share as a percentage of total generation (0-100)"
+        tests:
+          - not_null
+
+  - name: int_forecast_error
+    description: "Forecast error calculated as actual minus forecasted electricity consumption, per country per hour"
+    columns:
+      - name: recorded_at_utc
+        description: "Hourly timestamp in UTC"
+        tests:
+          - not_null
+      - name: country_code
+        description: "ISO country code"
+        tests:
+          - not_null
+      - name: actual_mwh
+        description: "Actual electricity consumption in MWh"
+        tests:
+          - not_null
+      - name: forecast_mwh
+        description: "Day-ahead forecasted consumption in MWh"
+        tests:
+          - not_null
+      - name: error_mwh
+        description: "Forecast error in MWh (positive = underforecast, negative = overforecast)"
+        tests:
+          - not_null
+
+  - name: int_price_volatility
+    description: "Daily price statistics per bidding zone including mean, spread, and standard deviation"
+    columns:
+      - name: price_date
+        description: "Date (truncated from hourly timestamps)"
+        tests:
+          - not_null
+      - name: bidding_zone
+        description: "European electricity bidding zone code"
+        tests:
+          - not_null
+      - name: hours_with_price
+        description: "Number of hours with price data that day (max 24)"
+        tests:
+          - not_null
+      - name: avg_price_eur
+        description: "Average day-ahead price in EUR/MWh"
+        tests:
+          - not_null
+      - name: price_spread_eur
+        description: "Intraday price spread (max minus min) in EUR/MWh"
+        tests:
+          - not_null
+      - name: price_stddev_eur
+        description: "Standard deviation of hourly prices in EUR/MWh"

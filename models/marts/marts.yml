@@ -37,9 +37,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_country')
-              field: country_code
-
+              arguments:
+                to: ref('dim_country')
+                field: country_code
   - name: dim_date
     description: "Date dimension with calendar attributes"
     columns:
@@ -62,7 +62,8 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [1, 2, 3, 4]
+              arguments:
+                values: [1, 2, 3, 4]
 
   - name: fct_energy_hourly
     description: "Hourly energy fact table with consumption, generation, renewables, and forecast error per country"
@@ -80,8 +81,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_country')
-              field: country_code
+              arguments:
+                to: ref('dim_country')
+                field: country_code
       - name: actual_consumption_mwh
         description: "Actual electricity consumption in MWh"
         tests:

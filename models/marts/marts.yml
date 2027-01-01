@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: dim_country
+    description: "Country dimension with ISO codes and full names"
+    columns:
+      - name: country_key
+        description: "Surrogate key (hashed from country_code)"
+        tests:
+          - unique
+          - not_null
+      - name: country_code
+        description: "ISO 2-letter country code"
+        tests:
+          - unique
+          - not_null
+      - name: country_name
+        description: "Full country name in English"
+        tests:
+          - not_null
+
+  - name: dim_bidding_zone
+    description: "Bidding zone dimension mapping electricity market zones to countries"
+    columns:
+      - name: bidding_zone_key
+        description: "Surrogate key (hashed from bidding_zone)"
+        tests:
+          - unique
+          - not_null
+      - name: bidding_zone
+        description: "Bidding zone code (e.g., DE_LU, NO_1, FR)"
+        tests:
+          - unique
+          - not_null
+      - name: country_code
+        description: "ISO country code the zone belongs to"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_country')
+              field: country_code
+
+  - name: dim_date
+    description: "Date dimension with calendar attributes"
+    columns:
+      - name: date_key
+        description: "Surrogate key (hashed from date_day)"
+        tests:
+          - unique
+          - not_null
+      - name: date_day
+        description: "Calendar date"
+        tests:
+          - unique
+          - not_null
+      - name: year
+        description: "4-digit year"
+        tests:
+          - not_null
+      - name: quarter
+        description: "Quarter of year (1-4)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4]
+
+  - name: fct_energy_hourly
+    description: "Hourly energy fact table with consumption, generation, renewables, and forecast error per country"
+    columns:
+      - name: energy_hourly_key
+        description: "Surrogate key (hashed from recorded_at_utc + country_code)"
+        tests:
+          - not_null
+      - name: recorded_at_utc
+        description: "Hourly timestamp in UTC"
+        tests:
+          - not_null
+      - name: country_code
+        description: "ISO country code"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_country')
+              field: country_code
+      - name: actual_consumption_mwh
+        description: "Actual electricity consumption in MWh"
+        tests:
+          - not_null
+      - name: recorded_date
+        description: "Date truncated from timestamp, joins to dim_date"
+        tests:
+          - not_null

@@ -37,6 +37,9 @@ models:
     intermediate:
       +materialized: view
       +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
     # Config indicated by + and applies to all files under models/example/
     example:
       +materialized: view
